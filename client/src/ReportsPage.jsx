@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import MonthChart from './MonthChart';
 import { api } from './api';
 import { formatRange, todayString } from './utils';
 
@@ -136,7 +137,10 @@ export default function ReportsPage() {
             </ul>
           </ReportCard>
 
-          <ReportCard title="Month-to-date report" report={reports.monthToDate} />
+          <ReportCard title="Month-to-date report" report={reports.monthToDate}>
+          <h3 className="subheading">Readings this month</h3>
+          <MonthChart from={reports.monthToDate.from} to={reports.monthToDate.to} />
+          </ReportCard>
           <ReportCard title="Monthly report (previous month)" report={reports.monthly} />
         </>
       )}
