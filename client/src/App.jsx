@@ -1,5 +1,6 @@
 import { useAuth } from './AuthContext';
 import AuthPage from './AuthPage';
+import ReadingsPage from './ReadingsPage';
 
 export default function App() {
   const { user, loading, logout } = useAuth();
@@ -19,9 +20,7 @@ export default function App() {
         </div>
       </header>
 
-      <div className="card">
-        <p>You are logged in. Readings and reports come next.</p>
-      </div>
+      <ReadingsPage />
     </main>
   );
 }

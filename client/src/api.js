@@ -4,6 +4,11 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
+let onUnauthorized = null;
+export function setUnauthorizedHandler(fn) {
+  onUnauthorized = fn;
+}
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -39,7 +44,12 @@ export async function api(path, { method = 'GET', body } = {}) {
   }
 
   if (!res.ok) {
+    // Expired or invalid token on a normal request: send the user back to login
+    if (res.status === 401 && onUnauthorized && !path.startsWith('/auth/')) {
+      onUnauthorized();
+    }
     throw new ApiError((data && data.error) || 'Something went wrong.', res.status);
   }
+
   return data;
 }

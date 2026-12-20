@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, clearToken, getToken, setToken } from './api';
+import { api, clearToken, getToken, setToken, setUnauthorizedHandler } from './api';
 
 const AuthContext = createContext(null);
 
@@ -32,6 +32,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    useEffect(() => {
+    setUnauthorizedHandler(logout);
+  }, [logout]);
     clearToken();
     setUser(null);
   }, []);
