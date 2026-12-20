@@ -116,3 +116,46 @@ describe('listing, editing and deleting', () => {
     expect(get.status).toBe(404);
   });
 });
+describe('pagination', () => {
+  test('returns pagination details with sensible defaults', async () => {
+    const res = await request(app).get('/api/readings').set(auth(token));
+    expect(res.status).toBe(200);
+    expect(res.body.pagination).toEqual({ page: 1, limit: 20, total: 4, totalPages: 1 });
+  });
+
+  test('splits results across pages in a stable order', async () => {
+    const first = await request(app)
+      .get('/api/readings')
+      .query({ page: 1, limit: 3 })
+      .set(auth(token));
+    expect(first.body.readings.map((r) => r.slot)).toEqual([
+      'morning',
+      'after_breakfast',
+      'after_lunch',
+    ]);
+    expect(first.body.pagination.totalPages).toBe(2);
+
+    const second = await request(app)
+      .get('/api/readings')
+      .query({ page: 2, limit: 3 })
+      .set(auth(token));
+    expect(second.body.readings.map((r) => r.slot)).toEqual(['after_dinner']);
+  });
+
+  test('returns an empty page past the end', async () => {
+    const res = await request(app)
+      .get('/api/readings')
+      .query({ page: 5, limit: 3 })
+      .set(auth(token));
+    expect(res.status).toBe(200);
+    expect(res.body.readings).toEqual([]);
+  });
+
+  test.each([{ page: 0 }, { page: 'abc' }, { limit: 0 }, { limit: 101 }])(
+    'rejects invalid paging %p',
+    async (query) => {
+      const res = await request(app).get('/api/readings').query(query).set(auth(token));
+      expect(res.status).toBe(400);
+    }
+  );
+});
