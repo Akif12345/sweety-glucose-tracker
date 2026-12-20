@@ -7,12 +7,19 @@ export function todayString() {
   return `${y}-${m}-${d}`;
 }
 
-// '2026-10-15' -> '15 Oct 2026'
-export function formatDate(dateStr) {
+// '2026-10-15' -> '15 Oct 2026' (or '15 Oct' when withYear is false)
+export function formatDate(dateStr, withYear = true) {
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    ...(withYear ? { year: 'numeric' } : {}),
   });
+}
+
+// ('2026-10-01', '2026-10-15') -> '1 Oct – 15 Oct 2026'; a single day -> '15 Oct 2026'
+export function formatRange(from, to) {
+  if (from === to) return formatDate(from);
+  const sameYear = from.slice(0, 4) === to.slice(0, 4);
+  return `${formatDate(from, !sameYear)} – ${formatDate(to)}`;
 }
