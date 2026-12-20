@@ -5,7 +5,7 @@ Sweety is a small web app where a person with diabetes records up to 4 blood glu
 **Stack:** Node.js + Express API, PostgreSQL, React (Vite). Tests with Jest and Supertest.
 
 ## Features
-
+- A line chart of the month's readings (one line per time slot) under the month-to-date report.
 - Sign up and log in (passwords hashed with bcrypt, sessions with JWT). Each user only ever sees their own readings.
 - Add, view, edit and delete readings: a date, one of 4 time slots (Morning (fasting), After breakfast, After lunch, After dinner) and a value in mg/dl.
 - Validation with clear messages in the UI (see the table below). The server enforces every rule; the client checks the same rules for instant feedback.
