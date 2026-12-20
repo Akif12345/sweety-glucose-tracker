@@ -148,7 +148,7 @@ All routes except register, login and health need the header `Authorization: Bea
 | GET | `/api/auth/me` | The logged-in user |
 | POST | `/api/readings` | Body: `date` (YYYY-MM-DD), `slot`, `value` |
 | GET | `/api/readings` | Your readings. Optional `?date=` or `?from=&to=` |
-| GET | `/api/readings/:id` | One reading |
+| GET | `/api/readings` | Your readings, newest first, paginated with `?page=1&limit=20` (limit max 100). Optional `?date=` or `?from=&to=` filters. Returns `readings` and `pagination` (`page`, `limit`, `total`, `totalPages`) |
 | PUT | `/api/readings/:id` | Edit a reading (same body and validation as create) |
 | DELETE | `/api/readings/:id` | Delete a reading |
 | GET | `/api/reports/daily?date=` | Stats for the date, plus the readings with their slots |
