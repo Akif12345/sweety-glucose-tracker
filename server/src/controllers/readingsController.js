@@ -23,6 +23,21 @@ function parseId(param) {
 }
 
 const NOT_FOUND = { error: 'Reading not found.' };
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
+
+function parsePagination(query) {
+  const page = query.page === undefined ? 1 : Number(query.page);
+  const limit = query.limit === undefined ? DEFAULT_LIMIT : Number(query.limit);
+
+  if (!Number.isInteger(page) || page < 1) {
+    return { error: 'Page must be a whole number of 1 or more.' };
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
+    return { error: `Limit must be a whole number between 1 and ${MAX_LIMIT}.` };
+  }
+  return { page, limit };
+}
 
 async function createReading(req, res, next) {
   try {
@@ -58,6 +73,11 @@ async function createReading(req, res, next) {
 async function listReadings(req, res, next) {
   try {
     const { date, from, to } = req.query;
+
+    const pagination = parsePagination(req.query);
+    if (pagination.error) return res.status(400).json({ error: pagination.error });
+    const { page, limit } = pagination;
+
     const conditions = ['user_id = $1'];
     const params = [req.user.id];
 
@@ -74,13 +94,26 @@ async function listReadings(req, res, next) {
       conditions.push(`reading_date ${op} $${params.length}`);
     }
 
-    const result = await pool.query(
-      `SELECT ${COLUMNS} FROM readings
-       WHERE ${conditions.join(' AND ')}
-       ORDER BY reading_date DESC, ${SLOT_ORDER_SQL}`,
+    const where = conditions.join(' AND ');
+
+    const totalResult = await pool.query(
+      `SELECT COUNT(*)::int AS total FROM readings WHERE ${where}`,
       params
     );
-    res.json({ readings: result.rows });
+    const total = totalResult.rows[0].total;
+
+    const result = await pool.query(
+      `SELECT ${COLUMNS} FROM readings
+       WHERE ${where}
+       ORDER BY reading_date DESC, ${SLOT_ORDER_SQL}
+       LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, (page - 1) * limit]
+    );
+
+    res.json({
+      readings: result.rows,
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
   } catch (err) {
     next(err);
   }
